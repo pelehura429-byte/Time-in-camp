@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Як ми провели час у таборі</title>
+    <style>
+        /* Базові стилі та зимова палітра (100% автономно, без зовнішніх шрифтів чи CDN) */
+        :root {
+            --bg-deep: #06101f;
+            --bg-mid: #0c2240;
+            --ice-border: rgba(186, 230, 253, 0.28);
+            --ice-glass: rgba(15, 34, 64, 0.58);
+            --text-main: #f0f9ff;
+            --text-soft: #bae6fd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-main);
+            background: radial-gradient(circle at 20% 20%, #12345e 0%, var(--bg-mid) 40%, var(--bg-deep) 100%);
+            overflow-x: hidden;
+        }
+
+        body {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 60px 16px 150px;
+        }
+
+        /* М'яке північне сяйво */
+        .aurora-layer {
+            position: fixed;
+            inset: -20%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .aurora-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(85px);
+            opacity: 0.34;
+            animation: drift 16s ease-in-out infinite alternate;
+        }
+
+        .aurora-1 {
+            width: 55vw;
+            height: 40vw;
+            min-width: 280px;
+            min-height: 200px;
+            background: radial-gradient(circle, #06b6d4 0%, #3b82f6 50%, #10b981 100%);
+            top: -8%;
+            left: -6%;
+        }
+
+        .aurora-2 {
+            width: 50vw;
+            height: 36vw;
+            min-width: 260px;
+            min-height: 190px;
+            background: radial-gradient(circle, #6366f1 0%, #38bdf8 55%, #a78bfa 100%);
+            top: 4%;
+            right: -10%;
+            animation-duration: 20s;
+            animation-delay: -5s;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(36px, 24px) scale(1.1); }
+        }
+
+        /* Canvas для плавного снігопаду */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Мерехтлива гірлянда з теплих вогників зверху (чистий CSS) */
+        .garland {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 38px;
+            z-index: 10;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            pointer-events: none;
+            padding: 0 8px;
+        }
+
+        .garland::before {
+            content: "";
+            position: absolute;
+            top: 6px;
+            left: -10px;
+            right: -10px;
+            height: 10px;
+            border-top: 2px solid rgba(186, 230, 253, 0.35);
+            border-radius: 0 0 50% 50%;
+        }
+
+        .bulb {
+            position: relative;
+            top: 7px;
+            width: 10px;
+            height: 14px;
+            border-radius: 50% 50% 60% 60%;
+            background: #fde68a;
+            box-shadow: 0 0 10px 3px rgba(253, 230, 138, 0.85), 0 0 22px 6px rgba(251, 191, 36, 0.4);
+            animation: twinkle 2.4s ease-in-out infinite alternate;
+        }
+
+        .bulb::before {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 2px;
+            width: 6px;
+            height: 5px;
+            background: #1e293b;
+            border-radius: 2px;
+        }
+
+        .bulb:nth-child(2n) { animation-delay: 0.6s; }
+        .bulb:nth-child(3n) { animation-delay: 1.2s; }
+        .bulb:nth-child(4n) {
+            background: #fef08a;
+            animation-delay: 1.8s;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.48; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* Основний контейнер */
+        .container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 920px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Заголовок */
+        .hero-header {
+            text-align: center;
+            margin-bottom: 28px;
+            padding: 0 8px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            margin-bottom: 14px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(186, 230, 253, 0.32);
+            color: #e0f2fe;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-title {
+            font-size: clamp(1.9rem, 5vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1.18;
+            color: #ffffff;
+            text-shadow:
+                0 0 18px rgba(125, 211, 252, 0.55),
+                0 0 42px rgba(56, 189, 248, 0.28),
+                0 4px 14px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .title-icon {
+            display: inline-flex;
+            width: 32px;
+            height: 32px;
+            color: #7dd3fc;
+            filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.65));
+            flex-shrink: 0;
+        }
+
+        /* Навігація: 5 кнопок-пігулок */
+        .days-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 28px;
+            width: 100%;
+        }
+
+        .day-btn {
+            appearance: none;
+            border: 1px solid var(--ice-border);
+            background: rgba(15, 34, 64, 0.52);
+            color: #e0f2fe;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 12px 22px;
+            border-radius: 999px;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            box-shadow: 0 4px 14px rgba(2, 8, 23, 0.35);
+            min-height: 44px;
+        }
+
+        .day-btn:hover {
+            transform: translateY(-2px);
+            border-color: rgba(186, 230, 253, 0.65);
+            background: rgba(29, 78, 137, 0.62);
+        }
+
+        .day-btn.active {
+            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 55%, #0284c7 100%);
+            border-color: #e0f2fe;
+            color: #ffffff;
+            box-shadow:
+                0 0 22px rgba(56, 189, 248, 0.65),
+                0 6px 20px rgba(2, 132, 199, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Головна скляна картка */
+        .glass-card {
+            width: 100%;
+            min-height: 300px;
+            border-radius: 28px;
+            padding: 32px 24px;
+            background: var(--ice-glass);
+            border: 1px solid var(--ice-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow:
+                0 20px 50px rgba(2, 8, 23, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.38s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(12px) scale(0.985); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .day-icon-wrap {
+            width: 62px;
+            height: 62px;
+            border-radius: 18px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(186, 230, 253, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            color: #7dd3fc;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+        }
+
+        .day-heading {
+            font-size: clamp(1.75rem, 3.8vw, 2.35rem);
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        /* Блок розповіді для 1 дня */
+        .story-box {
+            width: 100%;
+            max-width: 740px;
+            margin: 10px auto 26px;
+            padding: 20px 22px;
+            border-radius: 20px;
+            background: rgba(7, 22, 44, 0.58);
+            border: 1px solid rgba(186, 230, 253, 0.22);
+            text-align: left;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .time-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .time-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.18);
+            border: 1px solid rgba(125, 211, 252, 0.35);
+            color: #e0f2fe;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .story-text {
+            font-size: clamp(1rem, 2.2vw, 1.12rem);
+            line-height: 1.65;
+            color: #f0f9ff;
+        }
+
+        .story-text + .story-text {
+            margin-top: 10px;
+        }
+
+        /* Зимова міні-хронологія першого дня */
+        .day-timeline {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px dashed rgba(186, 230, 253, 0.25);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 10px;
+        }
+
+        .timeline-step {
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(15, 34, 64, 0.58);
+            border: 1px solid rgba(125, 211, 252, 0.22);
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        }
+
+        .timeline-step:hover {
+            transform: translateY(-2px);
+            border-color: rgba(186, 230, 253, 0.52);
+            background: rgba(29, 78, 137, 0.42);
+        }
+
+        .timeline-step-title {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #bae6fd;
+            margin-bottom: 3px;
+        }
+
+        .timeline-step-desc {
+            font-size: 12.5px;
+            line-height: 1.45;
+            color: #e0f2fe;
+            opacity: 0.92;
+        }
+
+        /* Блок зимових вражень і настрою дня */
+        .mood-card {
+            width: 100%;
+            max-width: 740px;
+            margin: 0 auto 24px;
+            padding: 16px 20px;
+            border-radius: 20px;
+            background: rgba(12, 34, 64, 0.52);
+            border: 1px solid rgba(186, 230, 253, 0.24);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .mood-label {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #bae6fd;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mood-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mood-chip {
+            appearance: none;
+            border: 1px solid rgba(186, 230, 253, 0.28);
+            background: rgba(7, 22, 44, 0.65);
+            color: #e0f2fe;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .mood-chip:hover {
+            transform: translateY(-1px);
+            border-color: rgba(186, 230, 253, 0.6);
+        }
+
+        .mood-chip.active {
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            border-color: #e0f2fe;
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+        }
+
+        /* Додаткова зимова галерея для інших днів (2–5) */
+        .extra-day-note {
+            max-width: 660px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #e0f2fe;
+            margin-bottom: 18px;
+        }
+
+        .mini-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            width: 100%;
+            max-width: 740px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .mini-gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Галерея фото (2 колонки на ПК, 1 на телефоні) */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        @media (max-width: 640px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            .glass-card {
+                padding: 24px 16px;
+            }
+        }
+
+        .polaroid-card {
+            background: rgba(248, 250, 252, 0.96);
+            border-radius: 18px;
+            padding: 12px 12px 16px;
+            box-shadow: 0 14px 32px rgba(2, 8, 23, 0.45);
+            transition: transform 0.28s ease, box-shadow 0.28s ease;
+            color: #0f172a;
+        }
+
+        .polaroid-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgba(56, 189, 248, 0.28);
+        }
+
+        .photo-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(155deg, #0f294a 0%, #1d4e89 55%, #0a1f38 100%);
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            cursor: zoom-in;
+            transition: transform 0.4s ease;
+        }
+
+        .photo-frame img.loaded {
+            display: block;
+        }
+
+        .photo-frame img:hover {
+            transform: scale(1.04);
+        }
+
+        /* Зимова обкладинка з іконкою та кнопкою «Додати фото» */
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            color: #e0f2fe;
+            gap: 14px;
+        }
+
+        .photo-placeholder.hidden {
+            display: none;
+        }
+
+        .placeholder-icon {
+            width: 56px;
+            height: 56px;
+            color: #7dd3fc;
+            opacity: 0.9;
+            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45));
+        }
+
+        .upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.4);
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .upload-btn:hover {
+            transform: scale(1.04);
+            filter: brightness(1.08);
+        }
+
+        .polaroid-footer {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 4px;
+        }
+
+        .polaroid-caption {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0c4a6e;
+            text-align: left;
+        }
+
+        .change-btn {
+            display: none;
+            font-size: 12px;
+            font-weight: 600;
+            color: #0369a1;
+            background: #e0f2fe;
+            padding: 5px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #bae6fd;
+            white-space: nowrap;
+        }
+
+        .change-btn.visible {
+            display: inline-block;
+        }
+
+        .change-btn:hover {
+            background: #bae6fd;
+        }
+
+        .photo-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .delete-btn {
+            display: none;
+            font-size: 12px;
+            font-weight: 600;
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #fecaca;
+            white-space: nowrap;
+            transition: background 0.2s ease;
+        }
+
+        .delete-btn.visible {
+            display: inline-block;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        /* Сповіщення (тост) про збереження фото */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            z-index: 60;
+            padding: 10px 20px;
+            border-radius: 999px;
+            background: rgba(15, 34, 64, 0.92);
+            border: 1px solid rgba(125, 211, 252, 0.55);
+            color: #f0f9ff;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 30px rgba(2, 8, 23, 0.6);
+            backdrop-filter: blur(12px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease, transform 0.28s ease;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Чиста картка для днів 2-5 */
+        .empty-day-card {
+            padding: 48px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .big-snowflake-spin {
+            width: 72px;
+            height: 72px;
+            color: #7dd3fc;
+            filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.5));
+            animation: slowSpin 18s linear infinite;
+        }
+
+        @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Простий лайтбокс */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 8, 23, 0.9);
+            backdrop-filter: blur(8px);
+            padding: 20px;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 88vh;
+            border-radius: 16px;
+            border: 2px solid rgba(186, 230, 253, 0.35);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(15, 23, 42, 0.85);
+            color: #ffffff;
+            font-size: 26px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(56, 189, 248, 0.45);
+        }
+
+        /* Силует засніжених гір і ялинок унизу екрана */
+        .mountains-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            height: 130px;
+            z-index: 2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .mountains-footer svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Північне сяйво -->
+    <div class="aurora-layer" aria-hidden="true">
+        <div class="aurora-blob aurora-1"></div>
+        <div class="aurora-blob aurora-2"></div>
+    </div>
+
+    <!-- Снігопад -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- Декоративна гірлянда з теплих вогників (чистий CSS/HTML) -->
+    <div class="garland" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+
+    <!-- Основний контент -->
+    <div class="container">
+        <header class="hero-header">
+            <div class="hero-badge">
+                <span>❄️</span>
+                <span>Зимовий щоденник</span>
+                <span>✨</span>
+            </div>
+            <h1 class="hero-title">
+                <span class="title-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+                    </svg>
+                </span>
+                <span>Як ми провели час у таборі</span>
+                <span class="title-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2L6 10h4l-5 8h14l-5-8h4L12 2zM12 18v4"/>
+                    </svg>
+                </span>
+            </h1>
+        </header>
+
+        <!-- Кнопки перемикання днів -->
+        <nav class="days-nav" aria-label="Дні табору">
+            <button type="button" class="day-btn active" data-day="1">1 день</button>
+            <button type="button" class="day-btn" data-day="2">2 день</button>
+            <button type="button" class="day-btn" data-day="3">3 день</button>
+            <button type="button" class="day-btn" data-day="4">4 день</button>
+            <button type="button" class="day-btn" data-day="5">5 день</button>
+        </nav>
+
+        <!-- Картка обраного дня -->
+        <main class="glass-card" id="day-card">
+            <!-- Вміст 1 дня -->
+            <section id="panel-day-1" style="width:100%;">
+                <div class="day-icon-wrap" style="margin-left:auto;margin-right:auto;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                        <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+                    </svg>
+                </div>
+                <h2 class="day-heading">1 день</h2>
+
+                <div class="story-box">
+                    <div class="time-chips">
+                        <span class="time-chip">☕ 09:00 Сніданок</span>
+                        <span class="time-chip">🚌 10:00 Приїзд</span>
+                        <span class="time-chip">⛷️ Катання на лижах</span>
+                        <span class="time-chip">🍲 Обід і вільна година</span>
+                        <span class="time-chip">🇬🇧 Англійська: слова та мафія</span>
+                        <span class="time-chip">💻 ІТ</span>
+                        <span class="time-chip">🌙 Вечеря</span>
+                    </div>
+                    <p class="story-text">
+                        У перший день ми поснідали о 9:00 і поїхали кататися на лижі. О 10:00 ми приїхали і так довго чекали аж 2 години, і тоді я поїхав кататися на лижах!
+                    </p>
+                    <p class="story-text">
+                        Після лиж ми повернулися назад і пішли на обід, а потім у нас була вільна година. Далі ми пішли на англійську й грали у слова та мафію — у мафії я тоді був мирним жителем, тож уважно слухав усіх, сперечався, шукав підказки й намагався вирахувати, хто ж приховує правду! А ще ми жваво підбирали слова англійською, сміялися та вмикали кмітливість. Згодом пішли на ІТ і наприкінці пішли вечеряти — на цьому закінчився 1 день.
+                    </p>
+
+                    <div class="day-timeline" aria-label="Хронологія першого дня">
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>⛷️</span><span>Лижі та сніг</span></div>
+                            <div class="timeline-step-desc">Сніданок о 9:00, приїзд о 10:00, очікування й активне катання.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🍲</span><span>Обід і відпочинок</span></div>
+                            <div class="timeline-step-desc">Повернення в табір, смачний обід і затишна вільна година.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🗣️</span><span>Гра у слова</span></div>
+                            <div class="timeline-step-desc">Швидкі раунди англійською, нові слова та веселі підказки.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🛡️</span><span>Мафія — мирний житель</span></div>
+                            <div class="timeline-step-desc">Я витягнув карту мирного жителя, аналізував версії та боронив місто вдень.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>💻</span><span>ІТ та вечеря</span></div>
+                            <div class="timeline-step-desc">Заняття з ІТ, тепла вечеря і підсумок першого дня.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Інтерактивний вибір зимового настрою першого дня -->
+                <div class="mood-card" aria-label="Настрій першого дня">
+                    <span class="mood-label"><span>❄️</span><span>Враження дня:</span></span>
+                    <div class="mood-buttons" id="mood-selector-1">
+                        <button type="button" class="mood-chip active" data-mood="🎿 Лижний драйв">🎿 Лижний драйв</button>
+                        <button type="button" class="mood-chip" data-mood="🛡️ Мирний у мафії">🛡️ Мирний у мафії</button>
+                        <button type="button" class="mood-chip" data-mood="🗣️ Майстер слів">🗣️ Майстер слів</button>
+                        <button type="button" class="mood-chip" data-mood="💻 ІТ-натхнення">💻 ІТ-натхнення</button>
+                        <button type="button" class="mood-chip" data-mood="☕ Теплий вечір">☕ Теплий вечір</button>
+                    </div>
+                </div>
+
+                <!-- Галерея з 2 карток із постійним збереженням в IndexedDB -->
+            <!-- Вміст для 2–5 днів (зимова картка з фото-слотами зі збереженням) -->
+            <section id="panel-day-empty" class="empty-day-card" style="display:none;width:100%;">
+                <svg class="big-snowflake-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                    <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+                    <path d="M12 5l2-2m-2 2l-2-2M12 19l2 2m-2-2l-2 2M5 12l-2 2m2-2l-2-2M19 12l2 2m-2-2l2-2"/>
+                </svg>
+                <h2 class="day-heading" id="empty-day-title">2 день</h2>
+                <p class="extra-day-note" id="empty-day-subtitle">
+                    Зимові пригоди тривають! Додай сюди фотографії цього дня — вони автоматично збережуться у браузері.
+                </p>
+
+                <div class="mini-gallery-grid">
+                    <article class="polaroid-card">
+                        <div class="photo-frame">
+                            <img id="preview-extra-1" alt="Фото дня">
+                            <div class="photo-placeholder" id="placeholder-extra-1">
+                                <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                                <label class="upload-btn">
+                                    <span>Додати фото</span>
+                                    <input type="file" accept="image/*" hidden data-extra-slot="1">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="polaroid-footer">
+                            <span class="polaroid-caption" id="caption-extra-1">❄️ Кадр 1</span>
+                            <div class="photo-actions">
+                                <label class="change-btn" id="change-extra-1">
+                                    Змінити фото
+                                    <input type="file" accept="image/*" hidden data-extra-slot="1">
+                                </label>
+                                <button type="button" class="delete-btn" id="delete-extra-1" data-extra-delete="1">Видалити</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="polaroid-card">
+                        <div class="photo-frame">
+                            <img id="preview-extra-2" alt="Фото дня">
+                            <div class="photo-placeholder" id="placeholder-extra-2">
+                                <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+                                </svg>
+                                <label class="upload-btn">
+                                    <span>Додати фото</span>
+                                    <input type="file" accept="image/*" hidden data-extra-slot="2">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="polaroid-footer">
+                            <span class="polaroid-caption" id="caption-extra-2">🏔️ Кадр 2</span>
+                            <div class="photo-actions">
+                                <label class="change-btn" id="change-extra-2">
+                                    Змінити фото
+                                    <input type="file" accept="image/*" hidden data-extra-slot="2">
+                                </label>
+                                <button type="button" class="delete-btn" id="delete-extra-2" data-extra-delete="2">Видалити</button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Силует засніжених гір і ялинок -->
+    <div class="mountains-footer" aria-hidden="true">
+        <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+            <path fill="#0b1f3b" d="M0,120 L180,48 L350,115 L560,26 L770,112 L980,38 L1210,118 L1360,55 L1440,95 L1440,160 L0,160 Z"/>
+            <path fill="#0f294d" opacity="0.9" d="M0,132 L120,76 L290,130 L480,62 L690,128 L880,68 L1100,132 L1290,74 L1440,120 L1440,160 L0,160 Z"/>
+            <path fill="#e0f2fe" opacity="0.28" d="M560,26 L512,56 L538,52 L560,64 L582,50 L608,58 Z"/>
+            <path fill="#e0f2fe" opacity="0.25" d="M980,38 L942,64 L964,60 L980,70 L1000,59 L1018,65 Z"/>
+            <path fill="#081529" d="M0,142 Q240,118 480,140 T960,136 T1440,142 L1440,160 L0,160 Z"/>
+            <g fill="#071529">
+                <path d="M95,148 L110,104 L125,148 Z"/>
+                <path d="M122,150 L135,114 L148,150 Z"/>
+                <path d="M360,148 L374,108 L388,148 Z"/>
+                <path d="M790,150 L805,102 L820,150 Z"/>
+                <path d="M1140,148 L1156,104 L1172,148 Z"/>
+                <path d="M1170,150 L1182,118 L1194,150 Z"/>
+                <path d="M1320,148 L1336,106 L1352,148 Z"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Простий лайтбокс для перегляду доданих фото -->
+    <div class="lightbox" id="lightbox">
+        <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Закрити">&times;</button>
+        <img id="lightbox-img" alt="Збільшене фото">
+    </div>
+
+    <!-- Тост-сповіщення про статус збереження -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // 1. Перемикання між днями (1–5)
+            try {
+                const dayButtons = document.querySelectorAll(".day-btn");
+                const dayCard = document.getElementById("day-card");
+                const panelDay1 = document.getElementById("panel-day-1");
+                const panelDayEmpty = document.getElementById("panel-day-empty");
+                const emptyDayTitle = document.getElementById("empty-day-title");
+                const emptyDaySubtitle = document.getElementById("empty-day-subtitle");
+
+                const DAY_SUBTITLES = {
+                    "2": "Новий зимовий ранок у таборі — додай фото і спогади другого дня.",
+                    "3": "Екватор зміни: сніг, ігри, тепло й командні моменти третього дня.",
+                    "4": "Ще більше зимніх вражень, друзів і яскравих кадрів четвертого дня.",
+                    "5": "Фінальний зимовий день табору — збережи найкращі миті на згадку."
+                };
+
+                let currentDay = "1";
+
+                dayButtons.forEach(function (btn) {
+                    btn.addEventListener("click", function () {
+                        const day = btn.getAttribute("data-day");
+                        currentDay = day;
+
+                        dayButtons.forEach(function (b) {
+                            b.classList.remove("active");
+                        });
+                        btn.classList.add("active");
+
+                        if (day === "1") {
+                            panelDay1.style.display = "block";
+                            panelDayEmpty.style.display = "none";
+                        } else {
+                            panelDay1.style.display = "none";
+                            panelDayEmpty.style.display = "flex";
+                            if (emptyDayTitle) {
+                                emptyDayTitle.textContent = day + " день";
+                            }
+                            if (emptyDaySubtitle) {
+                                emptyDaySubtitle.textContent = DAY_SUBTITLES[day] || "Додай фотографії цього дня.";
+                            }
+                            if (typeof refreshExtraDayPhotos === "function") {
+                                refreshExtraDayPhotos(currentDay);
+                            }
+                        }
+
+                        if (dayCard) {
+                            dayCard.classList.remove("fade-in-up");
+                            void dayCard.offsetWidth;
+                            dayCard.classList.add("fade-in-up");
+                        }
+                    });
+                });
+
+                // Вибір настрою першого дня
+                const moodChips = document.querySelectorAll("#mood-selector-1 .mood-chip");
+                moodChips.forEach(function (chip) {
+                    chip.addEventListener("click", function () {
+                        moodChips.forEach(function (c) { c.classList.remove("active"); });
+                        chip.classList.add("active");
+                        try {
+                            window.localStorage.setItem("winter_camp_day1_mood", chip.getAttribute("data-mood") || "");
+                        } catch (e) {}
+                    });
+                });
+
+                try {
+                    const savedMood = window.localStorage.getItem("winter_camp_day1_mood");
+                    if (savedMood) {
+                        moodChips.forEach(function (c) {
+                            c.classList.toggle("active", c.getAttribute("data-mood") === savedMood);
+                        });
+                    }
+                } catch (e) {}
+            } catch (e) {
+                // Безпечне перехоплення помилок
+            }
+
+            // 2. Постійне збереження фото в IndexedDB (із безпечним fallback на localStorage)
+            try {
+                const DB_NAME = "WinterCampDiaryDB";
+                const STORE_NAME = "photos";
+                const SLOT_KEYS = {
+                    "1": "day1_photo1",
+                    "2": "day1_photo2"
+                };
+
+                function getExtraSlotKey(day, slot) {
+                    return "day" + day + "_extra_photo" + slot;
+                }
+
+                const toastEl = document.getElementById("toast");
+                let toastTimer = null;
+
+                function showToast(message) {
+                    if (!toastEl) return;
+                    toastEl.textContent = message;
+                    toastEl.classList.add("show");
+                    if (toastTimer) clearTimeout(toastTimer);
+                    toastTimer = setTimeout(function () {
+                        toastEl.classList.remove("show");
+                    }, 2600);
+                }
+
+                // Відкриття IndexedDB у Promise із безпечним fallback
+                function openPhotoDB() {
+                    return new Promise(function (resolve, reject) {
+                        try {
+                            if (!window.indexedDB) {
+                                reject(new Error("IndexedDB unavailable"));
+                                return;
+                            }
+                            const request = window.indexedDB.open(DB_NAME, 1);
+                            request.onupgradeneeded = function (event) {
+                                const db = event.target.result;
+                                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                                    db.createObjectStore(STORE_NAME);
+                                }
+                            };
+                            request.onsuccess = function (event) {
+                                resolve(event.target.result);
+                            };
+                            request.onerror = function () {
+                                reject(request.error || new Error("DB open error"));
+                            };
+                        } catch (err) {
+                            reject(err);
+                        }
+                    });
+                }
+
+                // Збереження фото за довільним ключем (спочатку IndexedDB, при помилці — localStorage)
+                async function savePhotoByKey(key, dataUrl) {
+                    if (!key) return false;
+                    let saved = false;
+
+                    try {
+                        const db = await openPhotoDB();
+                        await new Promise(function (resolve, reject) {
+                            const tx = db.transaction(STORE_NAME, "readwrite");
+                            const store = tx.objectStore(STORE_NAME);
+                            const req = store.put(dataUrl, key);
+                            req.onsuccess = function () { resolve(); };
+                            req.onerror = function () { reject(req.error); };
+                        });
+                        db.close();
+                        saved = true;
+                    } catch (e) {
+                        // Резервний варіант: localStorage
+                        try {
+                            window.localStorage.setItem(key, dataUrl);
+                            saved = true;
+                        } catch (lsErr) {
+                            saved = false;
+                        }
+                    }
+
+                    return saved;
+                }
+
+                // Завантаження збереженого фото за ключем
+                async function loadPhotoByKey(key) {
+                    if (!key) return null;
+
+                    try {
+                        const db = await openPhotoDB();
+                        const result = await new Promise(function (resolve, reject) {
+                            const tx = db.transaction(STORE_NAME, "readonly");
+                            const store = tx.objectStore(STORE_NAME);
+                            const req = store.get(key);
+                            req.onsuccess = function () { resolve(req.result || null); };
+                            req.onerror = function () { reject(req.error); };
+                        });
+                        db.close();
+                        if (result) return result;
+                    } catch (e) {
+                        // Переходимо до localStorage нижче
+                    }
+
+                    try {
+                        return window.localStorage.getItem(key) || null;
+                    } catch (lsErr) {
+                        return null;
+                    }
+                }
+
+                // Видалення фото зі сховищ за ключем
+                async function removePhotoByKey(key) {
+                    if (!key) return;
+
+                    try {
+                        const db = await openPhotoDB();
+                        await new Promise(function (resolve, reject) {
+                            const tx = db.transaction(STORE_NAME, "readwrite");
+                            const store = tx.objectStore(STORE_NAME);
+                            const req = store.delete(key);
+                            req.onsuccess = function () { resolve(); };
+                            req.onerror = function () { reject(req.error); };
+                        });
+                        db.close();
+                    } catch (e) {
+                        // Ігноруємо помилку в обмеженому режимі
+                    }
+
+                    try {
+                        window.localStorage.removeItem(key);
+                    } catch (lsErr) {
+                        // Ігноруємо помилку в обмеженому режимі
+                    }
+                }
+
+                async function savePhoto(slot, dataUrl) {
+                    return savePhotoByKey(SLOT_KEYS[slot], dataUrl);
+                }
+
+                async function loadPhoto(slot) {
+                    return loadPhotoByKey(SLOT_KEYS[slot]);
+                }
+
+                async function removePhoto(slot) {
+                    return removePhotoByKey(SLOT_KEYS[slot]);
+                }
+
+                // Легке стиснення великих зображень через прихований canvas
+                function compressImageToDataUrl(file) {
+                    return new Promise(function (resolve, reject) {
+                        const reader = new FileReader();
+                        reader.onerror = function () { reject(new Error("Read error")); };
+                        reader.onload = function (loadEvent) {
+                            const rawDataUrl = loadEvent.target.result;
+                            const img = new Image();
+                            img.onerror = function () { resolve(rawDataUrl); };
+                            img.onload = function () {
+                                try {
+                                    const MAX_DIM = 1400;
+                                    let width = img.naturalWidth || img.width;
+                                    let height = img.naturalHeight || img.height;
+
+                                    if (width <= MAX_DIM && height <= MAX_DIM && file.size < 900 * 1024) {
+                                        resolve(rawDataUrl);
+                                        return;
+                                    }
+
+                                    if (width > height && width > MAX_DIM) {
+                                        height = Math.round((height * MAX_DIM) / width);
+                                        width = MAX_DIM;
+                                    } else if (height >= width && height > MAX_DIM) {
+                                        width = Math.round((width * MAX_DIM) / height);
+                                        height = MAX_DIM;
+                                    }
+
+                                    const canvas = document.createElement("canvas");
+                                    canvas.width = width;
+                                    canvas.height = height;
+                                    const ctx = canvas.getContext("2d");
+                                    ctx.drawImage(img, 0, 0, width, height);
+                                    resolve(canvas.toDataURL("image/jpeg", 0.82));
+                                } catch (err) {
+                                    resolve(rawDataUrl);
+                                }
+                            };
+                            img.src = rawDataUrl;
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                function setSlotPhoto(slot, dataUrl) {
+                    const img = document.getElementById("preview-" + slot);
+                    const placeholder = document.getElementById("placeholder-" + slot);
+                    const changeBtn = document.getElementById("change-" + slot);
+                    const deleteBtn = document.getElementById("delete-" + slot);
+
+                    if (img && placeholder && changeBtn && deleteBtn) {
+                        if (dataUrl) {
+                            img.src = dataUrl;
+                            img.classList.add("loaded");
+                            placeholder.classList.add("hidden");
+                            changeBtn.classList.add("visible");
+                            deleteBtn.classList.add("visible");
+                        } else {
+                            img.removeAttribute("src");
+                            img.classList.remove("loaded");
+                            placeholder.classList.remove("hidden");
+                            changeBtn.classList.remove("visible");
+                            deleteBtn.classList.remove("visible");
+                        }
+                    }
+                }
+
+                function setExtraSlotPhoto(slot, dataUrl) {
+                    const img = document.getElementById("preview-extra-" + slot);
+                    const placeholder = document.getElementById("placeholder-extra-" + slot);
+                    const changeBtn = document.getElementById("change-extra-" + slot);
+                    const deleteBtn = document.getElementById("delete-extra-" + slot);
+
+                    if (img && placeholder && changeBtn && deleteBtn) {
+                        if (dataUrl) {
+                            img.src = dataUrl;
+                            img.classList.add("loaded");
+                            placeholder.classList.add("hidden");
+                            changeBtn.classList.add("visible");
+                            deleteBtn.classList.add("visible");
+                        } else {
+                            img.removeAttribute("src");
+                            img.classList.remove("loaded");
+                            placeholder.classList.remove("hidden");
+                            changeBtn.classList.remove("visible");
+                            deleteBtn.classList.remove("visible");
+                        }
+                    }
+                }
+
+                window.refreshExtraDayPhotos = function (dayNumber) {
+                    ["1", "2"].forEach(function (slot) {
+                        const key = getExtraSlotKey(dayNumber, slot);
+                        loadPhotoByKey(key).then(function (dataUrl) {
+                            const activeDayBtn = document.querySelector(".day-btn.active");
+                            const activeDay = activeDayBtn ? activeDayBtn.getAttribute("data-day") : "1";
+                            if (activeDay === String(dayNumber)) {
+                                setExtraSlotPhoto(slot, dataUrl || null);
+                            }
+                        });
+                    });
+                };
+
+                // Автоматично завантажуємо збережені фото 1 дня при відкритті сторінки
+                ["1", "2"].forEach(function (slot) {
+                    loadPhoto(slot).then(function (dataUrl) {
+                        if (dataUrl) {
+                            setSlotPhoto(slot, dataUrl);
+                        }
+                    });
+                });
+
+                // Обробник вибору фото для 1 дня
+                const fileInputs = document.querySelectorAll('input[type="file"][data-slot]');
+                fileInputs.forEach(function (input) {
+                    input.addEventListener("change", async function (event) {
+                        const file = event.target.files && event.target.files[0];
+                        if (!file) return;
+
+                        const slot = input.getAttribute("data-slot");
+                        try {
+                            const dataUrl = await compressImageToDataUrl(file);
+                            setSlotPhoto(slot, dataUrl);
+                            const saved = await savePhoto(slot, dataUrl);
+                            if (saved) {
+                                showToast("Фото збережено у браузері ✓");
+                            }
+                        } catch (err) {
+                            // Безпечне перехоплення помилок
+                        }
+                        input.value = "";
+                    });
+                });
+
+                // Обробник вибору фото для днів 2–5
+                const extraFileInputs = document.querySelectorAll('input[type="file"][data-extra-slot]');
+                extraFileInputs.forEach(function (input) {
+                    input.addEventListener("change", async function (event) {
+                        const file = event.target.files && event.target.files[0];
+                        if (!file) return;
+
+                        const slot = input.getAttribute("data-extra-slot");
+                        const activeDayBtn = document.querySelector(".day-btn.active");
+                        const dayNumber = activeDayBtn ? activeDayBtn.getAttribute("data-day") : "2";
+                        const key = getExtraSlotKey(dayNumber, slot);
+
+                        try {
+                            const dataUrl = await compressImageToDataUrl(file);
+                            setExtraSlotPhoto(slot, dataUrl);
+                            const saved = await savePhotoByKey(key, dataUrl);
+                            if (saved) {
+                                showToast("Фото збережено у браузері ✓");
+                            }
+                        } catch (err) {
+                            // Безпечне перехоплення помилок
+                        }
+                        input.value = "";
+                    });
+                });
+
+                // Обробник видалення фото для 1 дня
+                const deleteButtons = document.querySelectorAll(".delete-btn[data-delete]");
+                deleteButtons.forEach(function (btn) {
+                    btn.addEventListener("click", async function () {
+                        const slot = btn.getAttribute("data-delete");
+                        setSlotPhoto(slot, null);
+                        await removePhoto(slot);
+                        showToast("Фото видалено");
+                    });
+                });
+
+                // Обробник видалення фото для днів 2–5
+                const extraDeleteButtons = document.querySelectorAll(".delete-btn[data-extra-delete]");
+                extraDeleteButtons.forEach(function (btn) {
+                    btn.addEventListener("click", async function () {
+                        const slot = btn.getAttribute("data-extra-delete");
+                        const activeDayBtn = document.querySelector(".day-btn.active");
+                        const dayNumber = activeDayBtn ? activeDayBtn.getAttribute("data-day") : "2";
+                        const key = getExtraSlotKey(dayNumber, slot);
+
+                        setExtraSlotPhoto(slot, null);
+                        await removePhotoByKey(key);
+                        showToast("Фото видалено");
+                    });
+                });
+            } catch (e) {
+                // Безпечне перехоплення помилок
+            }
+
+            // 3. Лайтбокс при кліку на додане фото
+            try {
+                const lightbox = document.getElementById("lightbox");
+                const lightboxImg = document.getElementById("lightbox-img");
+                const lightboxClose = document.getElementById("lightbox-close");
+
+                function closeLightbox() {
+                    lightbox.classList.remove("open");
+                }
+
+                document.querySelectorAll("#preview-1, #preview-2, #preview-extra-1, #preview-extra-2").forEach(function (img) {
+                    img.addEventListener("click", function () {
+                        if (img.classList.contains("loaded") && img.src) {
+                            lightboxImg.src = img.src;
+                            lightbox.classList.add("open");
+                        }
+                    });
+                });
+
+                lightboxClose.addEventListener("click", closeLightbox);
+                lightbox.addEventListener("click", function (event) {
+                    if (event.target === lightbox) {
+                        closeLightbox();
+                    }
+                });
+                document.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape") {
+                        closeLightbox();
+                    }
+                });
+            } catch (e) {
+                // Безпечне перехоплення помилок
+            }
+
+            // 4. Простий плавний снігопад на Canvas (у try/catch)
+            try {
+                const canvas = document.getElementById("snow-canvas");
+                const ctx = canvas.getContext("2d");
+                if (canvas && ctx) {
+                    let width = 0;
+                    let height = 0;
+                    let flakes = [];
+
+                    function resizeCanvas() {
+                        width = canvas.width = window.innerWidth;
+                        height = canvas.height = window.innerHeight;
+                        const count = Math.min(90, Math.max(30, Math.floor(width / 14)));
+                        flakes = [];
+                        for (let i = 0; i < count; i++) {
+                            flakes.push({
+                                x: Math.random() * width,
+                                y: Math.random() * height,
+                                r: Math.random() * 2.6 + 1.0,
+                                speedY: Math.random() * 1.0 + 0.35,
+                                speedX: Math.random() * 0.4 - 0.2,
+                                alpha: Math.random() * 0.55 + 0.25
+                            });
+                        }
+                    }
+
+                    function animateSnow() {
+                        ctx.clearRect(0, 0, width, height);
+                        for (let i = 0; i < flakes.length; i++) {
+                            const f = flakes[i];
+                            ctx.beginPath();
+                            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                            ctx.fillStyle = "rgba(240, 249, 255, " + f.alpha + ")";
+                            ctx.fill();
+
+                            f.y += f.speedY;
+                            f.x += f.speedX + Math.sin(f.y * 0.01) * 0.18;
+
+                            if (f.y > height + 5) {
+                                f.y = -5;
+                                f.x = Math.random() * width;
+                            }
+                            if (f.x > width + 5) f.x = -5;
+                            if (f.x < -5) f.x = width + 5;
+                        }
+                        window.requestAnimationFrame(animateSnow);
+                    }
+
+                    window.addEventListener("resize", resizeCanvas);
+                    resizeCanvas();
+                    animateSnow();
+                }
+            } catch (e) {
+                // Якщо Canvas недоступний, сайт все одно працює без помилок
+            }
+        });
+    </script>
+</body>
+</html>
