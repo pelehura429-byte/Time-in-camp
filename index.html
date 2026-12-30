@@ -869,6 +869,60 @@
                 </div>
 
                 <!-- Галерея з 2 карток із постійним збереженням в IndexedDB -->
+                <div class="gallery-grid">
+                    <article class="polaroid-card">
+                        <div class="photo-frame">
+                            <img id="preview-1" alt="Фото 1 дня">
+                            <div class="photo-placeholder" id="placeholder-1">
+                                <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                                <label class="upload-btn">
+                                    <span>Додати фото</span>
+                                    <input type="file" accept="image/*" hidden data-slot="1">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="polaroid-footer">
+                            <span class="polaroid-caption">⛷️ Кадр 1</span>
+                            <div class="photo-actions">
+                                <label class="change-btn" id="change-1">
+                                    Змінити фото
+                                    <input type="file" accept="image/*" hidden data-slot="1">
+                                </label>
+                                <button type="button" class="delete-btn" id="delete-1" data-delete="1">Видалити</button>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="polaroid-card">
+                        <div class="photo-frame">
+                            <img id="preview-2" alt="Фото 1 дня">
+                            <div class="photo-placeholder" id="placeholder-2">
+                                <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+                                </svg>
+                                <label class="upload-btn">
+                                    <span>Додати фото</span>
+                                    <input type="file" accept="image/*" hidden data-slot="2">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="polaroid-footer">
+                            <span class="polaroid-caption">🏔️ Кадр 2</span>
+                            <div class="photo-actions">
+                                <label class="change-btn" id="change-2">
+                                    Змінити фото
+                                    <input type="file" accept="image/*" hidden data-slot="2">
+                                </label>
+                                <button type="button" class="delete-btn" id="delete-2" data-delete="2">Видалити</button>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
             <!-- Вміст для 2–5 днів (зимова картка з фото-слотами зі збереженням) -->
             <section id="panel-day-empty" class="empty-day-card" style="display:none;width:100%;">
                 <svg class="big-snowflake-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -879,6 +933,136 @@
                 <p class="extra-day-note" id="empty-day-subtitle">
                     Зимові пригоди тривають! Додай сюди фотографії цього дня — вони автоматично збережуться у браузері.
                 </p>
+
+                <!-- Розповідь та хронологія для 2 дня -->
+                <div class="story-box" id="story-box-day-2" style="display:none;margin-top:4px;margin-bottom:20px;">
+                    <div class="time-chips">
+                        <span class="time-chip">☕ Сніданок</span>
+                        <span class="time-chip">⛷️ Знову на лижі</span>
+                        <span class="time-chip">🍲 Обід і вільна година</span>
+                        <span class="time-chip">🇬🇧 Англійська: слова та мафія</span>
+                        <span class="time-chip">💻 ІТ</span>
+                        <span class="time-chip">🌙 Вечеря</span>
+                    </div>
+                    <p class="story-text">
+                        На другий день ми знову поїхали на лижі й із задоволенням каталися по снігу! Усе було так само насичено, весело та атмосферно, як і першого дня.
+                    </p>
+                    <p class="story-text">
+                        Після катання повернулися до табору, пообідали й відпочили у вільну годину. Далі знову пішли на англійську, грали у слова та мафію, потім на заняття з ІТ, а ввечері смачно повечеряли й підбили підсумки ще одного класного зимового дня.
+                    </p>
+                    <div class="day-timeline" aria-label="Хронологія другого дня">
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>⛷️</span><span>Лижний дубль два</span></div>
+                            <div class="timeline-step-desc">Знову на схилах — ще більше впевненості, снігу й драйву.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🍲</span><span>Обід і відпочинок</span></div>
+                            <div class="timeline-step-desc">Повернення в табір, теплий обід і затишна вільна година.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🎲</span><span>Англійська та ігри</span></div>
+                            <div class="timeline-step-desc">Веселі раунди у слова та напружені партії в мафію.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>💻</span><span>ІТ та вечеря</span></div>
+                            <div class="timeline-step-desc">Творчий вечір на ІТ і смачна вечеря наприкінці дня.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Розповідь та хронологія для 3 дня -->
+                <div class="story-box" id="story-box-day-3" style="display:none;margin-top:4px;margin-bottom:20px;">
+                    <div class="time-chips">
+                        <span class="time-chip">🌲 Прогулянка в ліс</span>
+                        <span class="time-chip">⛄ Великий сніговик</span>
+                        <span class="time-chip">🎬 Зйомка TikTok</span>
+                        <span class="time-chip">❄️ Без лиж і англійської</span>
+                    </div>
+                    <p class="story-text">
+                        У третій день ми на лижі не поїхали, а натомість пішли гуляти в зимовий ліс! Там було дуже красиво, багато снігу та справжня казкова атмосфера.
+                    </p>
+                    <p class="story-text">
+                        А ще замість англійської ми весело знімали TikTok і дружно зліпили великого сніговика — вийшло дуже смішно, творчо й незабутньо!
+                    </p>
+                    <div class="day-timeline" aria-label="Хронологія третього дня">
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🌲</span><span>Прогулянка в ліс</span></div>
+                            <div class="timeline-step-desc">Замість лиж вирушили досліджувати засніжений ліс.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>⛄</span><span>Великий сніговик</span></div>
+                            <div class="timeline-step-desc">Усі разом катали снігові кулі та збудували величезного сніговика.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🎬</span><span>Зйомки TikTok</span></div>
+                            <div class="timeline-step-desc">Замість уроку англійської придумували ідеї та знімали веселі відео.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Розповідь та хронологія для 4 дня -->
+                <div class="story-box" id="story-box-day-4" style="display:none;margin-top:4px;margin-bottom:20px;">
+                    <div class="time-chips">
+                        <span class="time-chip">🎬 Зйомки відео</span>
+                        <span class="time-chip">🏆 Вручення грамот</span>
+                        <span class="time-chip">✨ Грамота за стриманість</span>
+                    </div>
+                    <p class="story-text">
+                        На четвертий день ми знімали круті відео на згадку про табір! Усі старалися, вигадували цікаві сцени та весело проводили час перед камерою.
+                    </p>
+                    <p class="story-text">
+                        А ще нам урочисто вручали грамоти за те, чим кожен із нас особливий і відрізняється від інших. Я отримав грамоту за стриманість — це було дуже приємно, тепло та зворушливо!
+                    </p>
+                    <div class="day-timeline" aria-label="Хронологія четвертого дня">
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🎬</span><span>Зйомки відео</span></div>
+                            <div class="timeline-step-desc">Креативні кадри, сміх та спільна робота над роликом.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🏆</span><span>Грамота за стриманість</span></div>
+                            <div class="timeline-step-desc">Моя особлива відзнака під час урочистого вручення грамот.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>✨</span><span>Яскраві спогади</span></div>
+                            <div class="timeline-step-desc">Щира атмосфера гордості й тепла напередодні фіналу табору.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Розповідь та хронологія для 5 дня -->
+                <div class="story-box" id="story-box-day-5" style="display:none;margin-top:4px;margin-bottom:20px;">
+                    <div class="time-chips">
+                        <span class="time-chip">🚌 Поїздка автобусом</span>
+                        <span class="time-chip">⛷️ Половина — на лижі</span>
+                        <span class="time-chip">🛍️ Похід у магазин</span>
+                        <span class="time-chip">🐱 Гарний кіт</span>
+                        <span class="time-chip">🧳 Збори та виселення</span>
+                    </div>
+                    <p class="story-text">
+                        На п'ятий день ми поїхали автобусом: половина групи вирушила кататися на лижі, а я разом з іншою половиною пішов у магазин. Дорогою нам трапився дуже гарний кіт — це була наймиліша зустріч дня!
+                    </p>
+                    <p class="story-text">
+                        Після прогулянки й закупів ми зібрали всі свої речі та виселилися. На цьому наш чудовий зимовий табір закінчився, але круті спогади, фото, милий кіт і грамота за стриманість залишаться зі мною надовго!
+                    </p>
+                    <div class="day-timeline" aria-label="Хронологія п'ятого дня">
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🚌</span><span>Поїздка автобусом</span></div>
+                            <div class="timeline-step-desc">Половина групи поїхала на лижі, а ми — у магазин.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🛍️</span><span>Закупи в дорогу</span></div>
+                            <div class="timeline-step-desc">Спокійно прогулялися та купили все необхідне в дорогу.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🐱</span><span>Гарний кіт</span></div>
+                            <div class="timeline-step-desc">Зустріли дуже милого котика, який підняв настрій усім.</div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-step-title"><span>🧳</span><span>Збори та виселення</span></div>
+                            <div class="timeline-step-desc">Склали речі, попрощалися з табором і вирушили додому.</div>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="mini-gallery-grid">
                     <article class="polaroid-card">
@@ -975,12 +1159,16 @@
                 const panelDayEmpty = document.getElementById("panel-day-empty");
                 const emptyDayTitle = document.getElementById("empty-day-title");
                 const emptyDaySubtitle = document.getElementById("empty-day-subtitle");
+                const storyBoxDay2 = document.getElementById("story-box-day-2");
+                const storyBoxDay3 = document.getElementById("story-box-day-3");
+                const storyBoxDay4 = document.getElementById("story-box-day-4");
+                const storyBoxDay5 = document.getElementById("story-box-day-5");
 
                 const DAY_SUBTITLES = {
-                    "2": "Новий зимовий ранок у таборі — додай фото і спогади другого дня.",
-                    "3": "Екватор зміни: сніг, ігри, тепло й командні моменти третього дня.",
-                    "4": "Ще більше зимніх вражень, друзів і яскравих кадрів четвертого дня.",
-                    "5": "Фінальний зимовий день табору — збережи найкращі миті на згадку."
+                    "2": "Другий день: знову лижі, драйв і все те саме класне зимове дозвілля!",
+                    "3": "Третій день: прогулянка в ліс, великий сніговик і зйомки TikTok замість англійської!",
+                    "4": "Четвертий день: зйомки відео та урочисте вручення грамот за унікальність кожного!",
+                    "5": "П'ятий день: автобус, половина на лижі, а ми — в магазин і до гарного кота!"
                 };
 
                 let currentDay = "1";
@@ -1006,6 +1194,18 @@
                             }
                             if (emptyDaySubtitle) {
                                 emptyDaySubtitle.textContent = DAY_SUBTITLES[day] || "Додай фотографії цього дня.";
+                            }
+                            if (storyBoxDay2) {
+                                storyBoxDay2.style.display = day === "2" ? "block" : "none";
+                            }
+                            if (storyBoxDay3) {
+                                storyBoxDay3.style.display = day === "3" ? "block" : "none";
+                            }
+                            if (storyBoxDay4) {
+                                storyBoxDay4.style.display = day === "4" ? "block" : "none";
+                            }
+                            if (storyBoxDay5) {
+                                storyBoxDay5.style.display = day === "5" ? "block" : "none";
                             }
                             if (typeof refreshExtraDayPhotos === "function") {
                                 refreshExtraDayPhotos(currentDay);
